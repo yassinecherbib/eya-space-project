@@ -774,8 +774,10 @@
         }
 
         function goHome() {
-            S.phase = 'RETURN'; $('facts').classList.remove('show'); $('home-btn').style.display = 'none';
+            // Reset cleanly so the RETURN phase reaches Earth on the very next tick
+            $('facts').classList.remove('show'); $('home-btn').style.display = 'none';
             $('approach-wrap').style.display = 'none'; $('kepler-info').style.display = 'none';
+            S.phase = 'RETURN';
         }
 
         function showFact() {
@@ -1100,6 +1102,13 @@
 
                     $('approach-wrap').style.display = 'block';
                     setHum(60 + S.ap * 80, .1 + S.ap * .2);
+
+                    // BUG FIX: show fact + return button when probe reaches closest approach
+                    if (S.ap >= 1) {
+                        S.phase = 'OBJECT_VIEW';
+                        $('approach-wrap').style.display = 'none';
+                        showFact();
+                    }
                 }
                 else if (obj.isTeleporter) {
                     // wormhole — no danger, just approach then tunnel
@@ -1148,8 +1157,9 @@
             }
 
             else if (S.phase === 'RETURN') {
-                S.zoomExp = Math.max(S.zoomExp - TSPD * 2, 0);
-                S.shake = Math.max(S.shake - .25, 0); S.glitch = Math.max(S.glitch - .15, 0);
+                // BUG FIX: return instantly — jump zoomExp to 0 in one step
+                S.zoomExp = 0;
+                S.shake = 0; S.glitch = 0;
                 setHum(40, Math.max(0, S.dilation > 1 ? .05 : 0));
                 setStat(0);
                 if (S.zoomExp <= 0) resetEarth();
