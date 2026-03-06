@@ -5,31 +5,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Space Probe Survival Simulator</title>
-    <meta name="description"
-        content="Pilot a space probe to the most extreme objects in the universe. Experience time dilation, spaghettification, and cosmic phenomena.">
+    <meta name="description" content="Pilot a probe to the most extreme objects in the universe.">
     <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Share+Tech+Mono&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
         rel="stylesheet">
     <style>
-        /* ═══════════════════════════════════════════
-           DESIGN SYSTEM — Tokens & Reset
-           ═══════════════════════════════════════════ */
         :root {
-            --c-bg: #020408;
-            --c-glow: #00ffc8;
-            --c-glow-dim: rgba(0, 255, 200, 0.15);
-            --c-accent: #00b4ff;
-            --c-danger: #ff2244;
-            --c-warn: #ffaa00;
-            --c-safe: #00ffc8;
-            --c-panel: rgba(2, 8, 18, 0.82);
-            --c-border: rgba(0, 255, 200, 0.25);
-            --c-text: #c8fff4;
-            --c-text-dim: rgba(200, 255, 244, 0.45);
-            --font-display: 'Orbitron', sans-serif;
-            --font-mono: 'Share Tech Mono', monospace;
-            --radius: 4px;
-            --blur: 12px;
+            --bg: #020408;
+            --glow: #00ffc8;
+            --glow2: rgba(0, 255, 200, .15);
+            --accent: #00b4ff;
+            --danger: #ff2244;
+            --warn: #ffaa00;
+            --panel: rgba(2, 8, 18, .85);
+            --border: rgba(0, 255, 200, .22);
+            --text: #c8fff4;
+            --dim: rgba(200, 255, 244, .45);
+            --mono: 'Share Tech Mono', monospace;
+            --disp: 'Orbitron', sans-serif;
+            --r: 4px;
+            --blur: 14px;
         }
 
         *,
@@ -37,7 +32,7 @@
         *::after {
             box-sizing: border-box;
             margin: 0;
-            padding: 0;
+            padding: 0
         }
 
         html,
@@ -45,110 +40,98 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: var(--c-bg);
-            font-family: var(--font-mono);
-            color: var(--c-text);
-            -webkit-font-smoothing: antialiased;
+            background: var(--bg);
+            font-family: var(--mono);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased
         }
 
-        /* ═══════════════════════════════════════════
-           CANVAS
-           ═══════════════════════════════════════════ */
         #space {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 1;
+            z-index: 1
         }
 
-        /* ═══════════════════════════════════════════
-           UI OVERLAY LAYER
-           ═══════════════════════════════════════════ */
+        /* UI */
         #ui {
             position: fixed;
             inset: 0;
             z-index: 10;
-            pointer-events: none;
+            pointer-events: none
         }
 
         #ui>* {
-            pointer-events: auto;
+            pointer-events: auto
         }
 
-        /* ─── Object Selector (top-left) ─── */
+        /* Selector */
         #selector {
             position: absolute;
             top: 20px;
             left: 20px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
             transition: opacity .4s;
-            opacity: 1;
+            opacity: 1
         }
 
         #selector.hidden {
             opacity: 0;
-            pointer-events: none;
+            pointer-events: none
         }
 
         .sel-btn {
-            background: var(--c-panel);
-            border: 1px solid var(--c-border);
-            border-left: 3px solid var(--c-glow);
-            color: var(--c-text);
-            font-family: var(--font-mono);
-            font-size: .78rem;
-            padding: 10px 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--glow);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: .75rem;
+            padding: 9px 14px;
             cursor: pointer;
-            letter-spacing: .5px;
+            letter-spacing: .4px;
             backdrop-filter: blur(var(--blur));
-            -webkit-backdrop-filter: blur(var(--blur));
-            transition: all .2s ease;
+            transition: all .18s;
             text-align: left;
-            border-radius: var(--radius);
+            border-radius: var(--r)
         }
 
         .sel-btn:hover {
-            background: rgba(0, 255, 200, 0.08);
-            border-color: var(--c-glow);
-            box-shadow: 0 0 20px rgba(0, 255, 200, 0.15), inset 0 0 20px rgba(0, 255, 200, 0.05);
-            transform: translateX(4px);
-        }
-
-        .sel-btn .emoji {
-            margin-right: 8px;
-            font-size: 1rem;
+            background: rgba(0, 255, 200, .08);
+            border-color: var(--glow);
+            box-shadow: 0 0 18px rgba(0, 255, 200, .14), inset 0 0 16px rgba(0, 255, 200, .04);
+            transform: translateX(4px)
         }
 
         .sel-btn .sub {
             display: block;
-            font-size: .6rem;
-            color: var(--c-text-dim);
-            margin-top: 2px;
+            font-size: .58rem;
+            color: var(--dim);
+            margin-top: 2px
         }
 
-        /* ─── HUD Panels (top-right) ─── */
+        /* HUD */
         #hud {
             position: absolute;
             top: 20px;
             right: 20px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            min-width: 240px;
+            gap: 9px;
+            min-width: 230px
         }
 
         .panel {
-            background: var(--c-panel);
-            border: 1px solid var(--c-border);
-            border-radius: var(--radius);
-            padding: 14px 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 12px 14px;
             backdrop-filter: blur(var(--blur));
-            -webkit-backdrop-filter: blur(var(--blur));
             position: relative;
-            overflow: hidden;
+            overflow: hidden
         }
 
         .panel::after {
@@ -158,86 +141,113 @@
             left: 0;
             right: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent, var(--c-glow), transparent);
-            opacity: .5;
+            background: linear-gradient(90deg, transparent, var(--glow), transparent);
+            opacity: .45
         }
 
-        .panel-header {
+        .ph {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-family: var(--font-display);
-            font-size: .6rem;
-            letter-spacing: 2px;
+            font-family: var(--disp);
+            font-size: .58rem;
+            letter-spacing: 1.8px;
             text-transform: uppercase;
-            color: var(--c-text-dim);
-            margin-bottom: 10px;
+            color: var(--dim);
+            margin-bottom: 9px
         }
 
-        .panel-header .val {
-            color: var(--c-glow);
-            font-size: .7rem;
+        .ph .v {
+            color: var(--glow);
+            font-size: .68rem
         }
 
         .panel label {
             display: block;
-            font-size: .55rem;
-            letter-spacing: 1.5px;
+            font-size: .52rem;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            color: var(--c-text-dim);
-            margin-bottom: 2px;
+            color: var(--dim);
+            margin-bottom: 2px
         }
 
-        .panel .big {
-            font-family: var(--font-display);
-            font-size: 1.05rem;
+        .big {
+            font-family: var(--disp);
+            font-size: 1rem;
             font-weight: 600;
             color: #fff;
-            margin-bottom: 8px;
+            margin-bottom: 7px
         }
 
-        /* Health bar */
-        .bar-track {
+        .track {
             width: 100%;
             height: 6px;
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, .05);
             border-radius: 3px;
-            margin-top: 6px;
+            margin-top: 5px;
             overflow: hidden;
-            border: 1px solid rgba(0, 255, 200, 0.1);
+            border: 1px solid rgba(0, 255, 200, .1)
         }
 
-        .bar-fill {
+        .bar {
             height: 100%;
-            background: var(--c-safe);
+            background: var(--glow);
             border-radius: 3px;
-            transition: width .25s ease, background .4s ease;
+            transition: width .25s, background .4s
         }
 
-        .bar-fill.warn {
-            background: var(--c-warn);
+        .bar.w {
+            background: var(--warn)
         }
 
-        .bar-fill.danger {
-            background: var(--c-danger);
+        .bar.d {
+            background: var(--danger)
         }
 
-        #warn-msg {
-            font-size: .55rem;
-            color: var(--c-danger);
+        #wmsg {
+            font-size: .52rem;
+            color: var(--danger);
             letter-spacing: 1px;
-            margin-top: 6px;
+            margin-top: 5px;
             display: none;
-            animation: blink 1s step-end infinite;
+            animation: blink 1s step-end infinite
         }
 
         @keyframes blink {
             50% {
-                opacity: 0;
+                opacity: 0
             }
         }
 
-        /* ─── Fact Panel (bottom-center) ─── */
+        /* Approach button (white hole) */
+        #approach-wrap {
+            position: absolute;
+            bottom: 170px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none
+        }
+
+        #approach-btn {
+            background: rgba(255, 255, 200, .08);
+            border: 2px solid #ffffaa;
+            color: #ffffaa;
+            font-family: var(--disp);
+            font-size: .72rem;
+            letter-spacing: 2px;
+            padding: 14px 36px;
+            cursor: pointer;
+            border-radius: var(--r);
+            user-select: none;
+            box-shadow: 0 0 24px rgba(255, 255, 150, .2);
+            transition: background .15s
+        }
+
+        #approach-btn:active {
+            background: rgba(255, 255, 200, .2)
+        }
+
+        /* Facts */
         #facts {
             position: absolute;
             bottom: 90px;
@@ -245,119 +255,131 @@
             transform: translateX(-50%) translateY(300px);
             max-width: 560px;
             width: 90%;
-            background: var(--c-panel);
-            border: 1px solid var(--c-border);
-            border-radius: var(--radius);
-            padding: 24px 28px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 22px 26px;
             text-align: center;
             backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            transition: transform .6s cubic-bezier(.22, 1, .36, 1), opacity .5s;
-            opacity: 0;
+            transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .45s;
+            opacity: 0
         }
 
         #facts.show {
             transform: translateX(-50%) translateY(0);
-            opacity: 1;
+            opacity: 1
         }
 
         #facts h2 {
-            font-family: var(--font-display);
-            font-size: .9rem;
+            font-family: var(--disp);
+            font-size: .85rem;
             letter-spacing: 2px;
-            color: var(--c-accent);
-            margin-bottom: 12px;
+            color: var(--accent);
+            margin-bottom: 11px
         }
 
         #facts p {
-            font-size: .82rem;
+            font-size: .8rem;
             line-height: 1.65;
-            color: var(--c-text);
-            margin-bottom: 10px;
+            color: var(--text);
+            margin-bottom: 8px
         }
 
         #facts .ref {
-            font-size: .6rem;
-            color: var(--c-text-dim);
-            font-style: italic;
+            font-size: .58rem;
+            color: var(--dim);
+            font-style: italic
         }
 
-        /* ─── Return Home button ─── */
+        /* Kepler extra info */
+        #kepler-info {
+            font-size: .72rem;
+            color: #88ffcc;
+            margin-top: 10px;
+            line-height: 1.8;
+            display: none
+        }
+
+        #kepler-info b {
+            color: #fff
+        }
+
+        /* Home button */
         #home-btn {
             position: absolute;
             bottom: 28px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--c-panel);
-            border: 1px solid var(--c-glow);
-            color: var(--c-glow);
-            font-family: var(--font-display);
-            font-size: .75rem;
+            background: var(--panel);
+            border: 1px solid var(--glow);
+            color: var(--glow);
+            font-family: var(--disp);
+            font-size: .72rem;
             letter-spacing: 2px;
-            padding: 12px 32px;
+            padding: 11px 30px;
             cursor: pointer;
-            border-radius: var(--radius);
+            border-radius: var(--r);
             backdrop-filter: blur(var(--blur));
-            transition: all .25s;
-            display: none;
+            transition: all .22s;
+            display: none
         }
 
         #home-btn:hover {
-            background: var(--c-glow);
+            background: var(--glow);
             color: #000;
-            box-shadow: 0 0 30px rgba(0, 255, 200, 0.4);
+            box-shadow: 0 0 28px rgba(0, 255, 200, .38)
         }
 
-        /* ─── Destruction Overlay ─── */
+        /* Death */
         #death {
             position: fixed;
             inset: 0;
             z-index: 100;
-            background: rgba(20, 0, 0, 0.85);
+            background: rgba(18, 0, 0, .88);
             backdrop-filter: blur(20px);
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            text-align: center;
+            text-align: center
         }
 
         #death h1 {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 6vw, 4rem);
+            font-family: var(--disp);
+            font-size: clamp(2rem, 6vw, 3.8rem);
             font-weight: 900;
             color: #fff;
-            text-shadow: 0 0 40px var(--c-danger), 0 0 80px rgba(255, 0, 0, .3);
+            text-shadow: 0 0 40px var(--danger), 0 0 80px rgba(255, 0, 0, .3);
             letter-spacing: 6px;
-            margin-bottom: 12px;
+            margin-bottom: 12px
         }
 
         #death p {
-            font-size: .85rem;
+            font-size: .82rem;
             color: rgba(255, 255, 255, .6);
-            margin-bottom: 30px;
+            margin-bottom: 28px
         }
 
         #death button {
             background: transparent;
-            border: 1px solid var(--c-danger);
-            color: var(--c-danger);
-            font-family: var(--font-display);
-            font-size: .7rem;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            font-family: var(--disp);
+            font-size: .68rem;
             letter-spacing: 2px;
-            padding: 12px 36px;
+            padding: 11px 34px;
             cursor: pointer;
-            border-radius: var(--radius);
-            transition: all .2s;
+            border-radius: var(--r);
+            transition: all .2s
         }
 
         #death button:hover {
-            background: var(--c-danger);
+            background: var(--danger);
             color: #fff;
-            box-shadow: 0 0 30px rgba(255, 0, 0, .4);
+            box-shadow: 0 0 28px rgba(255, 0, 0, .4)
         }
 
-        /* ─── Splash ─── */
+        /* Splash */
         #splash {
             position: fixed;
             inset: 0;
@@ -367,91 +389,127 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            background: radial-gradient(ellipse at center, rgba(0, 40, 60, 0.3) 0%, var(--c-bg) 70%);
-            transition: opacity 1s;
+            background: radial-gradient(ellipse at center, rgba(0, 40, 60, .3)0%, var(--bg)70%);
+            transition: opacity .9s
         }
 
         #splash.hide {
             opacity: 0;
-            pointer-events: none;
+            pointer-events: none
         }
 
         #splash h1 {
-            font-family: var(--font-display);
-            font-size: clamp(1.4rem, 4vw, 2.6rem);
+            font-family: var(--disp);
+            font-size: clamp(1.3rem, 4vw, 2.5rem);
             font-weight: 700;
             letter-spacing: 4px;
-            background: linear-gradient(135deg, var(--c-glow), var(--c-accent));
+            background: linear-gradient(135deg, var(--glow), var(--accent));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 16px;
+            margin-bottom: 14px
         }
 
         #splash p {
-            font-size: .8rem;
-            color: var(--c-text-dim);
-            margin-bottom: 36px;
+            font-size: .78rem;
+            color: var(--dim);
+            margin-bottom: 34px;
             max-width: 420px;
-            line-height: 1.6;
+            line-height: 1.65
         }
 
         #splash button {
             background: transparent;
-            border: 1px solid var(--c-glow);
-            color: var(--c-glow);
-            font-family: var(--font-display);
-            font-size: .75rem;
+            border: 1px solid var(--glow);
+            color: var(--glow);
+            font-family: var(--disp);
+            font-size: .72rem;
             letter-spacing: 3px;
-            padding: 14px 44px;
+            padding: 13px 42px;
             cursor: pointer;
-            border-radius: var(--radius);
-            transition: all .25s;
-            animation: pulse-border 2s ease-in-out infinite;
+            border-radius: var(--r);
+            transition: all .22s;
+            animation: pb 2s ease-in-out infinite
         }
 
-        @keyframes pulse-border {
+        @keyframes pb {
 
             0%,
             100% {
-                box-shadow: 0 0 8px rgba(0, 255, 200, .15);
+                box-shadow: 0 0 8px rgba(0, 255, 200, .14)
             }
 
             50% {
-                box-shadow: 0 0 24px rgba(0, 255, 200, .35);
+                box-shadow: 0 0 22px rgba(0, 255, 200, .34)
             }
         }
 
         #splash button:hover {
-            background: var(--c-glow);
+            background: var(--glow);
             color: #000;
-            box-shadow: 0 0 40px rgba(0, 255, 200, .5);
+            box-shadow: 0 0 38px rgba(0, 255, 200, .5)
         }
 
-        /* ─── Screen pulse at low health ─── */
-        @keyframes screen-pulse {
+        /* Caption */
+        #caption {
+            position: fixed;
+            bottom: 14px;
+            right: 18px;
+            z-index: 200;
+            font-family: var(--disp);
+            font-size: .58rem;
+            letter-spacing: 2px;
+            color: rgba(0, 255, 200, .45);
+            text-transform: uppercase;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(0, 255, 200, .2)
+        }
+
+        /* Tunnel overlay */
+        #tunnel {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            background: #000
+        }
+
+        @keyframes dpulse {
 
             0%,
             100% {
-                box-shadow: inset 0 0 80px rgba(255, 0, 0, 0);
+                box-shadow: inset 0 0 80px rgba(255, 0, 0, 0)
             }
 
             50% {
-                box-shadow: inset 0 0 80px rgba(255, 0, 0, .25);
+                box-shadow: inset 0 0 80px rgba(255, 0, 0, .24)
             }
         }
 
-        .danger-pulse {
-            animation: screen-pulse 1.2s ease-in-out infinite;
+        .dpulse {
+            animation: dpulse 1.2s ease-in-out infinite
+        }
+
+        /* White hole approach meter */
+        #repulsion-bar-wrap {
+            display: none;
+            margin-top: 4px
+        }
+
+        #rep-bar {
+            height: 6px;
+            background: #ffffaa;
+            border-radius: 3px;
+            width: 0;
+            transition: width .3s
         }
     </style>
 </head>
 
 <body>
-
     <canvas id="space"></canvas>
+    <canvas id="tunnel"></canvas>
 
-    <!-- Splash -->
     <div id="splash">
         <h1>SPACE PROBE SIMULATOR</h1>
         <p>Pilot a probe to the most extreme objects in the universe. Experience time dilation, spaghettification, and
@@ -459,50 +517,51 @@
         <button onclick="startApp()">LAUNCH MISSION</button>
     </div>
 
-    <!-- UI Layer -->
     <div id="ui">
-        <!-- Object Selector -->
         <div id="selector" class="hidden">
-            <div class="sel-btn" onclick="selectObject('black_hole')">
-                <span class="emoji">🕳️</span>Black Hole (M87*)
-                <span class="sub">53.5 million light-years</span>
+            <div class="sel-btn" onclick="pick('black_hole')">🕳️ Black Hole (M87*)<span class="sub">53.5 million
+                    light-years</span></div>
+            <div class="sel-btn" onclick="pick('magnetar')">⚡ Magnetar<span class="sub">50,000 light-years</span></div>
+            <div class="sel-btn" onclick="pick('cme')">🔥 Solar Flare (CME)<span class="sub">8 light-minutes</span>
             </div>
-            <div class="sel-btn" onclick="selectObject('magnetar')">
-                <span class="emoji">⚡</span>Magnetar
-                <span class="sub">50,000 light-years</span>
-            </div>
-            <div class="sel-btn" onclick="selectObject('cme')">
-                <span class="emoji">🔥</span>Solar Flare (CME)
-                <span class="sub">8 light-minutes</span>
-            </div>
-            <div class="sel-btn" onclick="selectObject('pillars')">
-                <span class="emoji">🌌</span>Pillars of Creation
-                <span class="sub">6,500 light-years</span>
-            </div>
-            <div class="sel-btn" onclick="selectObject('great_attractor')">
-                <span class="emoji">🌀</span>Great Attractor
-                <span class="sub">250 million light-years</span>
-            </div>
+            <div class="sel-btn" onclick="pick('pillars')">🌌 Pillars of Creation<span class="sub">6,500
+                    light-years</span></div>
+            <div class="sel-btn" onclick="pick('great_attractor')">🌀 Great Attractor<span class="sub">250 million
+                    light-years</span></div>
+            <div class="sel-btn" onclick="pick('wormhole')">🌀 Wormhole<span class="sub">25,000 light-years</span></div>
+            <div class="sel-btn" onclick="pick('diamond_planet')">💎 Diamond Planet (55 Cancri e)<span class="sub">41
+                    light-years</span></div>
+            <div class="sel-btn" onclick="pick('white_hole')">⬜ White Hole<span class="sub">Hold APPROACH to fight
+                    repulsion</span></div>
+            <div class="sel-btn" onclick="pick('kepler_452b')">🌍 Kepler-452b<span class="sub">1,400 light-years —
+                    Earth's cousin</span></div>
         </div>
 
-        <!-- HUD -->
         <div id="hud">
             <div class="panel">
-                <div class="panel-header"><span>⏱ TIME DILATION</span><span class="val" id="h-factor">×1.0</span></div>
+                <div class="ph"><span>⏱ TIME DILATION</span><span class="v" id="h-factor">×1.0</span></div>
                 <label>YOUR TIME</label>
                 <div class="big" id="h-your">00:00:00</div>
                 <label>EARTH TIME</label>
                 <div class="big" id="h-earth">00:00:00</div>
             </div>
-            <div class="panel">
-                <div class="panel-header"><span>⚠ PROBE INTEGRITY</span><span class="val" id="h-hp">100 %</span></div>
-                <div class="bar-track">
-                    <div class="bar-fill" id="h-bar"></div>
+            <div class="panel" id="status-panel">
+                <div class="ph" id="status-title"><span>⚠ PROBE INTEGRITY</span><span class="v" id="h-hp">100%</span>
                 </div>
-                <div id="warn-msg">▸ SPAGHETTIFICATION WARNING</div>
+                <div class="track">
+                    <div class="bar" id="h-bar" style="width:100%"></div>
+                </div>
+                <div id="wmsg">▸ SPAGHETTIFICATION WARNING</div>
+                <div id="repulsion-bar-wrap"><label style="margin-top:6px">REPULSION FORCE</label>
+                    <div class="track">
+                        <div id="rep-bar"></div>
+                    </div>
+                </div>
+                <div id="kepler-hp" style="display:none;font-size:.7rem;color:#44ff88;margin-top:6px">✅ CONDITIONS
+                    SUITABLE FOR LIFE</div>
             </div>
             <div class="panel">
-                <div class="panel-header"><span>🌌 VOYAGE DATA</span></div>
+                <div class="ph"><span>🌌 VOYAGE DATA</span></div>
                 <label>TARGET</label>
                 <div class="big" id="h-target">— SELECT —</div>
                 <label>DISTANCE</label>
@@ -512,613 +571,613 @@
             </div>
         </div>
 
-        <!-- Fact panel -->
+        <div id="approach-wrap">
+            <button id="approach-btn" onmousedown="S.whHeld=true" onmouseup="S.whHeld=false"
+                ontouchstart="S.whHeld=true" ontouchend="S.whHeld=false">
+                ▶ APPROACH
+            </button>
+        </div>
+
         <div id="facts">
             <h2 id="f-title"></h2>
             <p id="f-text"></p>
+            <div id="kepler-info"></div>
             <span class="ref" id="f-ref"></span>
         </div>
-
-        <!-- Return home -->
-        <button id="home-btn" onclick="returnHome()">🌍 RETURN TO EARTH</button>
+        <button id="home-btn" onclick="goHome()">🌍 RETURN TO EARTH</button>
     </div>
 
-    <!-- Destruction overlay -->
     <div id="death">
         <h1>SIGNAL LOST</h1>
-        <p>The probe was torn apart by extreme tidal forces.</p>
+        <p>The probe was torn apart by extreme forces.</p>
         <button onclick="location.reload()">REBOOT SYSTEM</button>
     </div>
 
+    <div id="caption">by eya bouchrit</div>
+
     <script>
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 1 — OBJECTS DATABASE
-           ═══════════════════════════════════════════════════════════ */
-        const OBJECTS = [
+        /* ── OBJECTS DB ── */
+        const OBJ = [
             {
-                id: "black_hole", name: "Supermassive Black Hole (M87*)",
-                distanceLY: 53_500_000, schwarzschildRadius: 590,
-                tidalMul: 10, glitch: 2, shake: 10,
-                glow: "#ff6600", ring: "#ffaa00",
+                id: "black_hole", name: "Supermassive Black Hole (M87*)", distanceLY: 53_500_000,
+                rsAU: 590, tidalMul: 10, glitch: 2, shake: 10, glow: "#ff6600", ring: "#ffaa00", dangerAU: 2000,
                 fact: "6.5 billion solar masses. Nothing — not even light — escapes past 590 AU.",
-                chapter: "Chapter 2 — Extreme Objects", dangerAU: 2000
+                chapter: "Chapter 2 — Extreme Objects"
             },
             {
-                id: "magnetar", name: "Magnetar (SGR 1806-20)",
-                distanceLY: 50_000, schwarzschildRadius: 0,
-                tidalMul: 4, glitch: 8, shake: 6,
-                glow: "#00ffff", ring: "#0088ff",
+                id: "magnetar", name: "Magnetar (SGR 1806-20)", distanceLY: 50_000,
+                rsAU: 0, tidalMul: 4, glitch: 8, shake: 6, glow: "#00ffff", ring: "#0088ff", dangerAU: 0.005,
                 fact: "A magnetic field 1,000 trillion times stronger than Earth's. Your electronics fail at 1,000 km.",
-                chapter: "Chapter 2 — Neutron Stars", dangerAU: 0.005
+                chapter: "Chapter 2 — Neutron Stars"
             },
             {
-                id: "cme", name: "Coronal Mass Ejection",
-                distanceLY: 0.0000152, schwarzschildRadius: 0,
-                tidalMul: 2, glitch: 10, shake: 7,
-                glow: "#ffff00", ring: "#ff4400",
+                id: "cme", name: "Coronal Mass Ejection", distanceLY: 0.0000152,
+                rsAU: 0, tidalMul: 2, glitch: 10, shake: 7, glow: "#ffff00", ring: "#ff4400", dangerAU: 5,
                 fact: "600 million tons of hydrogen plasma ejected at 3 million km/h. It fried Earth's satellites in 1989.",
-                chapter: "Chapter 2 — Solar Activity", dangerAU: 5
+                chapter: "Chapter 2 — Solar Activity"
             },
             {
-                id: "pillars", name: "Pillars of Creation",
-                distanceLY: 6_500, schwarzschildRadius: 0,
-                tidalMul: 0, glitch: 0, shake: 0,
-                glow: "#aa44ff", ring: "#ff88ff",
-                fact: "The light you see left these pillars 6,500 years ago — before the pyramids were built. The pillars may no longer exist.",
-                chapter: "Chapter 3 — The Telescope Era", dangerAU: 0
+                id: "pillars", name: "Pillars of Creation", distanceLY: 6_500,
+                rsAU: 0, tidalMul: 0, glitch: 0, shake: 0, glow: "#aa44ff", ring: "#ff88ff", dangerAU: 0,
+                fact: "The light you see left these pillars 6,500 years ago — before the pyramids were built. They may no longer exist.",
+                chapter: "Chapter 3 — The Telescope Era"
             },
             {
-                id: "great_attractor", name: "The Great Attractor",
-                distanceLY: 250_000_000, schwarzschildRadius: 0,
-                tidalMul: 7, glitch: 2, shake: 5,
-                glow: "#ffffff", ring: "#8888ff",
-                fact: "An unseen mass pulling 2 trillion galaxies — including ours — toward it at 600 km/s. We can't see it directly because the Milky Way is in the way.",
-                chapter: "Chapter 2 — Large Scale Structure", dangerAU: 500
-            }
+                id: "great_attractor", name: "The Great Attractor", distanceLY: 250_000_000,
+                rsAU: 0, tidalMul: 7, glitch: 2, shake: 5, glow: "#ffffff", ring: "#8888ff", dangerAU: 500,
+                fact: "An unseen mass pulling 2 trillion galaxies toward it at 600 km/s. We can't see it — the Milky Way is in the way.",
+                chapter: "Chapter 2 — Large Scale Structure"
+            },
+            // NEW OBJECTS
+            {
+                id: "wormhole", name: "Wormhole (Einstein-Rosen Bridge)", distanceLY: 25_000,
+                rsAU: 0, tidalMul: 0, glitch: 3, shake: 4, glow: "#00ffaa", ring: "#0044ff", dangerAU: 0,
+                isTeleporter: true, exitLocation: "Andromeda Galaxy", exitLY: 2_537_000,
+                fact: "Predicted by Einstein & Rosen in 1935. If stable, a wormhole could connect two points separated by billions of light-years in seconds. No evidence one exists — yet.",
+                chapter: "Chapter 4 — Theoretical Physics"
+            },
+            {
+                id: "diamond_planet", name: "55 Cancri e — Diamond Planet", distanceLY: 41,
+                rsAU: 0, tidalMul: 1.5, glitch: 0, shake: 2, glow: "#ffffff", ring: "#aaddff", dangerAU: 0.01,
+                isShinySurface: true, surfaceTemp: 2400, massEarths: 8.63,
+                fact: "A planet twice Earth's size with a diamond mantle. Surface is 2,400°C — the diamond is liquid. Estimated value: $26.9 nonillion.",
+                chapter: "Chapter 2 — Exotic Worlds"
+            },
+            {
+                id: "white_hole", name: "White Hole (Theoretical)", distanceLY: 10_000,
+                rsAU: 590, tidalMul: 0, glitch: 1, shake: 8, glow: "#ffffff", ring: "#ffeeaa", dangerAU: 1000,
+                isRepulsor: true, repulsionMul: 10,
+                fact: "The mathematical opposite of a black hole. General Relativity permits them, but none have ever been observed. Some theorize the Big Bang was a white hole.",
+                chapter: "Chapter 4 — Theoretical Physics"
+            },
+            {
+                id: "kepler_452b", name: "Kepler-452b — Earth's Cousin", distanceLY: 1_400,
+                rsAU: 0, tidalMul: 0, glitch: 0, shake: 0, glow: "#44aaff", ring: "#22ff88", dangerAU: 0,
+                isHabitable: true, surfaceGravity: 1.9, yearLength: 385, starType: "G2V", starAgeBY: 6, radiusEarths: 1.6,
+                fact: "1,400 light-years away, orbiting a star nearly identical to our Sun. If life exists there, it had a 1.5 billion year head start on us.",
+                chapter: "Chapter 5 — The Search for Life"
+            },
         ];
 
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 2 — STATE
-           ═══════════════════════════════════════════════════════════ */
+        /* ── STATE ── */
         const S = {
-            phase: "SPLASH",            // SPLASH | EARTH | TRANSIT | APPROACH | OBJECT_VIEW | DESTRUCTION | RETURN
-            zoomExp: 0, zoomLevel: 1,
-            dist: Infinity,             // remaining distance in LY
-            target: null,               // pointer into OBJECTS
-            hp: 100, alive: true,
-            yearsElapsed: 0,
-            yourT: 0, earthT: 0,        // seconds
-            shake: 0, glitch: 0,
-            dilation: 1,
-            approachProgress: 0,        // 0→1 during APPROACH
-            transitArrived: false
+            phase: "SPLASH",     // SPLASH|EARTH|TRANSIT|APPROACH|OBJECT_VIEW|TUNNEL|DESTRUCTION|RETURN
+            zoomExp: 0, dist: Infinity, target: null,
+            hp: 100, yearsElapsed: 0, yourT: 0, earthT: 0,
+            shake: 0, glitch: 0, dilation: 1, ap: 0,     // ap = approachProgress 0→1
+            tunnelP: 0, tunnelDone: false,           // wormhole tunnel progress
+            shimmerT: 0,                            // diamond planet time
+            repForce: 0,                            // white hole
+            whHeld: false,                           // white hole approach button
+            warpSpeed: 0, warpAccel: 0,             // acceleration-based speed
         };
 
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 3 — CANVAS + SIZES
-           ═══════════════════════════════════════════════════════════ */
+        /* ── CANVAS ── */
         const cvs = document.getElementById('space');
-        const c = cvs.getContext('2d');
+        const ctx = cvs.getContext('2d');
+        const tcvs = document.getElementById('tunnel');
+        const tctx = tcvs.getContext('2d');
         let W, H;
+        function resize() { W = cvs.width = tcvs.width = innerWidth; H = cvs.height = tcvs.height = innerHeight }
+        addEventListener('resize', resize); resize();
 
-        function resize() {
-            W = cvs.width = innerWidth;
-            H = cvs.height = innerHeight;
-        }
-        addEventListener('resize', resize);
-        resize();
-
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 4 — STARFIELD  (3-D projected, no images)
-           ═══════════════════════════════════════════════════════════ */
-        const NUM_STARS = 900;
+        /* ── STARS ── */
         let stars = [];
-
-        function makeStars() {
+        function mkStars() {
             stars = [];
-            for (let i = 0; i < NUM_STARS; i++) {
-                stars.push({
-                    x: (Math.random() - .5) * 2000,
-                    y: (Math.random() - .5) * 2000,
-                    z: Math.random() * 1600 + 1,
-                    b: .3 + Math.random() * .7           // brightness
-                });
-            }
+            for (let i = 0; i < 900; i++) stars.push({
+                x: (Math.random() - .5) * 2200, y: (Math.random() - .5) * 2200,
+                z: Math.random() * 1600 + 1, b: .3 + Math.random() * .7
+            });
         }
-        makeStars();
+        mkStars();
 
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 5 — AUDIO ENGINE  (Web Audio API — zero files)
-           ═══════════════════════════════════════════════════════════ */
-        let ac, humOsc, humGain, noiseSource, noiseGain;
-        let audioReady = false;
-
+        /* ── AUDIO ── */
+        let ac, humOsc, humGain, noiseGain, noiseSource, audioOk = false;
         function bootAudio() {
-            if (audioReady) return;
+            if (audioOk) return;
             ac = new (AudioContext || webkitAudioContext)();
-
-            // deep hum
-            humOsc = ac.createOscillator();
-            humGain = ac.createGain();
-            humOsc.type = 'sine';
-            humOsc.frequency.value = 40;
-            humGain.gain.value = 0;
-            humOsc.connect(humGain).connect(ac.destination);
-            humOsc.start();
-
-            // white-noise buffer for static/glitch
-            const len = ac.sampleRate * 2;
-            const buf = ac.createBuffer(1, len, ac.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-            noiseSource = ac.createBufferSource();
-            noiseGain = ac.createGain();
-            noiseSource.buffer = buf;
-            noiseSource.loop = true;
-            noiseGain.gain.value = 0;
-            noiseSource.connect(noiseGain).connect(ac.destination);
-            noiseSource.start();
-
-            audioReady = true;
+            humOsc = ac.createOscillator(); humGain = ac.createGain();
+            humOsc.type = 'sine'; humOsc.frequency.value = 40; humGain.gain.value = 0;
+            humOsc.connect(humGain).connect(ac.destination); humOsc.start();
+            const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            noiseSource = ac.createBufferSource(); noiseGain = ac.createGain();
+            noiseSource.buffer = buf; noiseSource.loop = true; noiseGain.gain.value = 0;
+            noiseSource.connect(noiseGain).connect(ac.destination); noiseSource.start();
+            audioOk = true;
         }
-
-        function setHum(freq, vol) {
-            if (!audioReady) return;
-            humOsc.frequency.setTargetAtTime(freq, ac.currentTime, .12);
-            humGain.gain.setTargetAtTime(vol, ac.currentTime, .12);
-        }
-        function setStatic(vol) {
-            if (!audioReady) return;
-            noiseGain.gain.setTargetAtTime(vol, ac.currentTime, .12);
-        }
+        function setHum(f, v) { if (!audioOk) return; humOsc.frequency.setTargetAtTime(f, ac.currentTime, .12); humGain.gain.setTargetAtTime(v, ac.currentTime, .12) }
+        function setStat(v) { if (!audioOk) return; noiseGain.gain.setTargetAtTime(v, ac.currentTime, .12) }
         let lastAlarm = 0;
-        function alarm() {
-            if (!audioReady || performance.now() - lastAlarm < 600) return;
-            lastAlarm = performance.now();
-            const o = ac.createOscillator();
-            const g = ac.createGain();
-            o.type = 'square';
-            o.frequency.value = 880;
-            g.gain.setValueAtTime(.12, ac.currentTime);
-            g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .18);
-            o.connect(g).connect(ac.destination);
-            o.start(); o.stop(ac.currentTime + .2);
-        }
+        function alarm() { if (!audioOk || performance.now() - lastAlarm < 600) return; lastAlarm = performance.now(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .18); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .2) }
+        function chime() { if (!audioOk) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1200; g.gain.setValueAtTime(.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .4); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .45) }
 
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 6 — PHYSICS   (time dilation, tidal, light delay)
-           ═══════════════════════════════════════════════════════════ */
-        function calcDilation(distAU, rsAU) {
-            if (rsAU <= 0) return 1;
-            if (distAU > rsAU * 50) return 1;
-            const ratio = rsAU / Math.max(distAU, rsAU * 1.001);
-            const factor = Math.sqrt(Math.max(1e-4, 1 - ratio));
-            return 1 / factor;     // → ∞  at horizon
-        }
+        /* ── PHYSICS ── */
+        function dilation(dAU, rsAU) { if (rsAU <= 0 || dAU > rsAU * 50) return 1; const r = rsAU / Math.max(dAU, rsAU * 1.001); return 1 / Math.sqrt(Math.max(1e-4, 1 - r)) }
+        function tidal(dAU, mul) { if (!mul) return 0; return mul / Math.pow(Math.max(dAU, .001), 3) }
 
-        function calcTidal(distAU, mul) {
-            if (mul <= 0) return 0;
-            return mul / Math.pow(Math.max(distAU, .001), 3);
-        }
-
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 7 — RENDER ENGINE   (canvas drawing, back→front)
-           ═══════════════════════════════════════════════════════════ */
-
-        // 7-a  Background
-        function drawBg() {
-            c.fillStyle = '#000';
-            c.fillRect(0, 0, W, H);
-        }
-
-        // 7-b  Stars with warp-line tails
-        function drawStars(speed) {
-            for (const s of stars) {
-                // move toward camera
-                if (S.phase === 'TRANSIT') s.z -= speed * 22;
-                else if (S.phase === 'RETURN') s.z += speed * 44;
-
-                if (s.z <= 0) s.z = 1600;
-                if (s.z > 1600) s.z = 1;
-
-                const k = 300 / s.z;
-                const sx = s.x * k + W / 2;
-                const sy = s.y * k + H / 2;
-                if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
-
-                const sz = Math.max(.4, (1 - s.z / 1600) * 2.8);
-                const al = s.b * (1 - s.z / 1600);
-
-                c.fillStyle = `rgba(255,255,255,${al.toFixed(3)})`;
-                c.beginPath();
-                c.arc(sx, sy, sz, 0, 6.283);
-                c.fill();
-
-                // warp tails during transit
-                if (S.phase === 'TRANSIT' && s.z < 800) {
-                    const tail = (1 - s.z / 800) * 35;
-                    const dx = sx - W / 2, dy = sy - H / 2;
-                    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-                    c.strokeStyle = `rgba(0,255,200,${(.12 * (1 - s.z / 800)).toFixed(3)})`;
-                    c.lineWidth = sz * .6;
-                    c.beginPath();
-                    c.moveTo(sx, sy);
-                    c.lineTo(sx + dx / len * tail, sy + dy / len * tail);
-                    c.stroke();
-                }
-            }
-        }
-
-        // 7-c  Celestial object rendering
-        function drawObject() {
-            if (!S.target) return;
-            if (S.phase !== 'APPROACH' && S.phase !== 'OBJECT_VIEW') return;
-
-            const cx = W / 2, cy = H / 2;
-            // Dynamic radius grows as approachProgress goes 0→1
-            const baseR = Math.min(W, H) * .015;
-            const r = baseR + S.approachProgress * Math.min(W, H) * .18;
-            const obj = S.target;
-
-            // outer glow halo
-            const grad = c.createRadialGradient(cx, cy, 0, cx, cy, r * 5);
-            grad.addColorStop(0, obj.glow + 'aa');
-            grad.addColorStop(.5, obj.glow + '22');
-            grad.addColorStop(1, 'transparent');
-            c.fillStyle = grad;
-            c.fillRect(0, 0, W, H);
-
-            // accretion disk (black hole only)
-            if (obj.id === 'black_hole') {
-                c.save();
-                c.translate(cx, cy);
-                c.rotate(.35);
-                const diskGrad = c.createLinearGradient(-r * 3, 0, r * 3, 0);
-                diskGrad.addColorStop(0, 'transparent');
-                diskGrad.addColorStop(.3, obj.ring + '66');
-                diskGrad.addColorStop(.5, obj.ring + 'cc');
-                diskGrad.addColorStop(.7, obj.ring + '66');
-                diskGrad.addColorStop(1, 'transparent');
-                c.strokeStyle = diskGrad;
-                c.lineWidth = r * .35;
-                c.beginPath();
-                c.ellipse(0, 0, r * 3, r * .5, 0, 0, 6.283);
-                c.stroke();
-                c.restore();
-            }
-
-            // core body
-            c.beginPath();
-            c.arc(cx, cy, r, 0, 6.283);
-            if (obj.id === 'black_hole') {
-                // event horizon: pure black sphere with a hair-thin glow ring
-                c.fillStyle = '#000';
-                c.fill();
-                c.strokeStyle = obj.glow + '88';
-                c.lineWidth = 2;
-                c.stroke();
-            } else if (obj.id === 'pillars') {
-                // nebula-like soft gradient
-                const ng = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-                ng.addColorStop(0, '#ddaaff');
-                ng.addColorStop(.6, obj.glow + 'aa');
-                ng.addColorStop(1, obj.glow + '33');
-                c.fillStyle = ng;
-                c.fill();
-            } else {
-                const og = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-                og.addColorStop(0, '#fff');
-                og.addColorStop(.3, obj.glow);
-                og.addColorStop(1, obj.glow + '44');
-                c.fillStyle = og;
-                c.fill();
-            }
-
-            // energy arcs for magnetar
-            if (obj.id === 'magnetar' && S.approachProgress > .3) {
-                const t = performance.now() * .003;
-                for (let i = 0; i < 6; i++) {
-                    const a = t + i * 1.047;
-                    c.strokeStyle = `rgba(0,200,255,${(.15 + Math.sin(t + i) * .1).toFixed(2)})`;
-                    c.lineWidth = 1.5;
-                    c.beginPath();
-                    c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-                    c.quadraticCurveTo(
-                        cx + Math.cos(a + .5) * r * 3,
-                        cy + Math.sin(a + .5) * r * 3,
-                        cx + Math.cos(a + 1) * r * 1.5,
-                        cy + Math.sin(a + 1) * r * 1.5
-                    );
-                    c.stroke();
-                }
-            }
-
-            // CME particle cloud
-            if (obj.id === 'cme' && S.approachProgress > .2) {
-                const t = performance.now() * .002;
-                for (let i = 0; i < 30; i++) {
-                    const a = t + i * .21;
-                    const d = r * (1.3 + Math.sin(a * 2 + i) * .8);
-                    const px = cx + Math.cos(a) * d;
-                    const py = cy + Math.sin(a) * d;
-                    c.fillStyle = `rgba(255,${150 + Math.sin(a) * 100 | 0},0,${(.12 + Math.sin(a + i) * .06).toFixed(2)})`;
-                    c.beginPath();
-                    c.arc(px, py, 2 + Math.random() * 3, 0, 6.283);
-                    c.fill();
-                }
-            }
-        }
-
-        // 7-d  Glitch static overlay
-        function drawGlitch() {
-            if (S.glitch <= 0) return;
-            const n = S.glitch * 6 | 0;
-            for (let i = 0; i < n; i++) {
-                c.fillStyle = `rgba(${Math.random() * 255 | 0},${Math.random() * 255 | 0},${Math.random() * 255 | 0},${(.03 * S.glitch).toFixed(3)})`;
-                c.fillRect(Math.random() * W, Math.random() * H, Math.random() * 160 + 20, Math.random() * 3 + 1);
-            }
-            // horizontal scan line
-            if (S.glitch > 4) {
-                const y = (performance.now() * .5) % H;
-                c.fillStyle = `rgba(255,255,255,${(.04 * (S.glitch / 10)).toFixed(3)})`;
-                c.fillRect(0, y, W, 2);
-            }
-        }
-
-        // 7-e  Cinematic vignette
-        function drawVignette() {
-            const g = c.createRadialGradient(W / 2, H / 2, H * .32, W / 2, H / 2, H * 1.1);
-            g.addColorStop(0, 'transparent');
-            g.addColorStop(1, 'rgba(0,0,0,.82)');
-            c.fillStyle = g;
-            c.fillRect(0, 0, W, H);
-        }
-
-        // 7-f  Color aberration (near black-hole event horizon)
-        function drawAberration() {
-            if (!S.target || S.target.id !== 'black_hole') return;
-            if (S.approachProgress < .6) return;
-            const str = (S.approachProgress - .6) / .4 * 6;      // 0→6 px offset
-            const img = c.getImageData(0, 0, W, H);
-            // simple shift: nudge red channel right, blue left (cheap chromatic)
-            const d = img.data;
-            const off = Math.round(str);
-            for (let y = 0; y < H; y++) {
-                for (let x = off; x < W - off; x++) {
-                    const i = (y * W + x) * 4;
-                    d[i] = d[(y * W + x + off) * 4];      // R → shift right
-                    d[i + 2] = d[(y * W + x - off) * 4 + 2];  // B → shift left
-                }
-            }
-            c.putImageData(img, 0, 0);
-        }
-
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 8 — HUD UPDATE   (DOM elements)
-           ═══════════════════════════════════════════════════════════ */
+        /* ── UI HELPERS ── */
         const $ = id => document.getElementById(id);
-
-        function fmtTime(s) {
-            const h = s / 3600 | 0;
-            const m = (s % 3600) / 60 | 0;
-            const ss = s % 60 | 0;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-        }
-        function fmtDist(ly) {
-            if (ly >= 1e6) return (ly / 1e6).toFixed(1) + ' M LY';
-            if (ly >= 1000) return (ly / 1000).toFixed(1) + ' K LY';
-            if (ly >= 1) return ly.toFixed(1) + ' LY';
-            const au = ly * 63241.1;
-            if (au > 1) return au.toFixed(2) + ' AU';
-            return (au * 149_597_871).toFixed(0) + ' KM';
-        }
+        function fmtT(s) { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, ss = s % 60 | 0; return `${`${h}`.padStart(2, '0')}:${`${m}`.padStart(2, '0')}:${`${ss}`.padStart(2, '0')}` }
+        function fmtD(ly) { if (ly >= 1e6) return (ly / 1e6).toFixed(1) + ' M LY'; if (ly >= 1000) return (ly / 1000).toFixed(1) + ' K LY'; if (ly >= 1) return ly.toFixed(2) + ' LY'; const au = ly * 63241.1; if (au >= 1) return au.toFixed(2) + ' AU'; return (au * 149597871).toFixed(0) + ' KM' }
 
         function hudUpdate() {
-            $('h-your').textContent = fmtTime(S.yourT);
-            $('h-earth').textContent = fmtTime(S.earthT);
-            const dStr = S.dilation > 9999 ? '∞' : S.dilation < 10 ? `×${S.dilation.toFixed(1)}` : `×${S.dilation.toFixed(0)}`;
-            $('h-factor').textContent = dStr;
-
-            $('h-hp').textContent = `${Math.ceil(S.hp)} %`;
-            const bar = $('h-bar');
-            bar.style.width = S.hp + '%';
-            bar.className = 'bar-fill' + (S.hp < 30 ? ' danger' : S.hp < 60 ? ' warn' : '');
-
+            $('h-your').textContent = fmtT(S.yourT);
+            $('h-earth').textContent = fmtT(S.earthT);
+            const ds = S.dilation > 9999 ? '∞' : S.dilation < 10 ? `×${S.dilation.toFixed(1)}` : `×${S.dilation.toFixed(0)}`;
+            $('h-factor').textContent = ds;
+            $('h-hp').textContent = `${Math.ceil(S.hp)}%`;
+            const bar = $('h-bar'); bar.style.width = S.hp + '%';
+            bar.className = 'bar' + (S.hp < 30 ? ' d' : S.hp < 60 ? ' w' : '');
             $('h-target').textContent = S.target ? S.target.name : '— SELECT —';
-            $('h-dist').textContent = S.target ? fmtDist(S.dist) : '—';
+            $('h-dist').textContent = S.target ? fmtD(S.dist) : '—';
             $('h-years').textContent = S.yearsElapsed > 100 ? S.yearsElapsed.toLocaleString(undefined, { maximumFractionDigits: 0 }) : S.yearsElapsed.toFixed(1);
+            $('wmsg').style.display = (S.phase === 'APPROACH' && S.hp < 80 && S.target && S.target.tidalMul > 0) ? 'block' : 'none';
+            if (S.hp < 30) cvs.classList.add('dpulse'); else cvs.classList.remove('dpulse');
 
-            // danger states
-            $('warn-msg').style.display = (S.phase === 'APPROACH' && S.hp < 80 && S.target && S.target.tidalMul > 0) ? 'block' : 'none';
+            // White hole repulsion meter
+            const isWh = S.target && S.target.isRepulsor;
+            $('repulsion-bar-wrap').style.display = isWh ? 'block' : 'none';
+            if (isWh) { $('h-bar').parentElement.style.display = 'none'; $('rep-bar').style.width = Math.min(S.repForce * 100, 100) + '%' }
+            else $('h-bar').parentElement.style.display = '';
 
-            if (S.hp < 30 && S.alive) {
-                cvs.classList.add('danger-pulse');
-            } else {
-                cvs.classList.remove('danger-pulse');
-            }
+            // Kepler habitable display
+            const isK = S.target && S.target.isHabitable;
+            $('kepler-hp').style.display = isK ? 'block' : 'none';
+            if (isK) $('wmsg').style.display = 'none';
         }
 
-        /* ═══════════════════════════════════════════════════════════
-           MODULE 9 — INPUT / FLOW CONTROL
-           ═══════════════════════════════════════════════════════════ */
+        /* ── FLOW CONTROL ── */
         function startApp() {
-            bootAudio();
-            if (ac && ac.state === 'suspended') ac.resume();
+            bootAudio(); if (ac.state === 'suspended') ac.resume();
             $('splash').classList.add('hide');
-            S.phase = 'EARTH';
-            $('selector').classList.remove('hidden');
+            S.phase = 'EARTH'; $('selector').classList.remove('hidden');
         }
 
-        function selectObject(id) {
+        function pick(id) {
             if (S.phase !== 'EARTH') return;
-            const obj = OBJECTS.find(o => o.id === id);
-            if (!obj) return;
-
-            bootAudio();
-            if (ac && ac.state === 'suspended') ac.resume();
-
-            S.target = obj;
-            S.phase = 'TRANSIT';
-            S.zoomExp = 0;
-            S.dist = obj.distanceLY;
-            S.hp = 100; S.alive = true;
-            S.yourT = 0; S.earthT = 0;
-            S.yearsElapsed = 0;
-            S.dilation = 1;
-            S.approachProgress = 0;
-            S.transitArrived = false;
-
+            bootAudio(); if (ac.state === 'suspended') ac.resume();
+            const obj = OBJ.find(o => o.id === id); if (!obj) return;
+            Object.assign(S, {
+                target: obj, phase: 'TRANSIT', zoomExp: 0, dist: obj.distanceLY,
+                hp: 100, yearsElapsed: 0, yourT: 0, earthT: 0, dilation: 1, ap: 0,
+                shake: 0, glitch: 0, tunnelP: 0, tunnelDone: false, shimmerT: 0, repForce: 0, whHeld: false,
+                warpSpeed: 0, warpAccel: 0
+            });
             $('selector').classList.add('hidden');
+            $('approach-wrap').style.display = 'none';
+            $('kepler-info').style.display = 'none';
+            $('kepler-info').innerHTML = '';
+            // hide fact panel if still showing
+            $('facts').classList.remove('show'); $('home-btn').style.display = 'none';
         }
 
-        function returnHome() {
-            S.phase = 'RETURN';
-            $('facts').classList.remove('show');
-            $('home-btn').style.display = 'none';
+        function goHome() {
+            S.phase = 'RETURN'; $('facts').classList.remove('show'); $('home-btn').style.display = 'none';
+            $('approach-wrap').style.display = 'none'; $('kepler-info').style.display = 'none';
         }
 
         function showFact() {
-            $('f-title').textContent = S.target.name;
-            $('f-text').textContent = S.target.fact;
-            $('f-ref').textContent = S.target.chapter;
+            const obj = S.target;
+            $('f-title').textContent = obj.name;
+            $('f-text').textContent = obj.fact;
+            $('f-ref').textContent = obj.chapter;
+            if (obj.isHabitable) {
+                $('kepler-info').innerHTML = `<b>Surface Gravity:</b> ${obj.surfaceGravity}× Earth &nbsp;|&nbsp; <b>Year:</b> ${obj.yearLength} days<br><b>Star Type:</b> ${obj.starType} &nbsp;|&nbsp; <b>Star Age:</b> ${obj.starAgeBY}B years<br><b>Habitability Score:</b> 79% (simplified Drake Equation)`;
+                $('kepler-info').style.display = 'block';
+            }
             $('facts').classList.add('show');
             $('home-btn').style.display = 'block';
         }
 
-        function resetToEarth() {
-            S.phase = 'EARTH';
-            S.target = null;
-            S.zoomExp = 0; S.zoomLevel = 1;
-            S.dist = Infinity;
-            S.hp = 100; S.alive = true;
-            S.yourT = 0; S.earthT = 0; S.yearsElapsed = 0;
-            S.shake = 0; S.glitch = 0; S.dilation = 1;
-            S.approachProgress = 0;
-            setHum(40, 0); setStatic(0);
-            $('warn-msg').style.display = 'none';
+        function resetEarth() {
+            Object.assign(S, {
+                phase: 'EARTH', target: null, zoomExp: 0, dist: Infinity,
+                hp: 100, yearsElapsed: 0, yourT: 0, earthT: 0, dilation: 1, ap: 0,
+                shake: 0, glitch: 0, repForce: 0, warpSpeed: 0, warpAccel: 0
+            });
+            setHum(40, 0); setStat(0); cvs.classList.remove('dpulse');
+            $('wmsg').style.display = 'none'; $('approach-wrap').style.display = 'none';
             $('selector').classList.remove('hidden');
-            cvs.classList.remove('danger-pulse');
         }
 
-        /* ═══════════════════════════════════════════════════════════
-           MAIN LOOP — UPDATE + DRAW  (60 fps via rAF)
-           ═══════════════════════════════════════════════════════════ */
-        const TRANSIT_SPEED = 0.006;   // exponent increment per frame
-        const APPROACH_SPEED = 0.004;   // approach progress per frame
+        /* ══════════════════════════════════════════
+           RENDER
+        ══════════════════════════════════════════ */
+
+        /* STARS — acceleration-based warp */
+        function drawStars() {
+            const moving = S.phase === 'TRANSIT' || S.phase === 'RETURN';
+            const returning = S.phase === 'RETURN';
+
+            /* Warp speed accelerates in transit, decelerates toward approach */
+            if (S.phase === 'TRANSIT') {
+                S.warpAccel = 0.0008 + S.warpSpeed * 0.018;   // accelerating curve
+                S.warpSpeed = Math.min(S.warpSpeed + S.warpAccel, 28);
+            } else if (S.phase === 'RETURN') {
+                S.warpSpeed = Math.max(S.warpSpeed - 0.4, 0);
+            } else {
+                S.warpSpeed = 0; S.warpAccel = 0;
+            }
+
+            const speed = S.warpSpeed;
+
+            for (const st of stars) {
+                if (moving) st.z += returning ? speed * 18 : -speed * 8;
+                if (st.z <= 0) st.z = 1600; if (st.z > 1600) st.z = 1;
+                const k = 300 / st.z, sx = st.x * k + W / 2, sy = st.y * k + H / 2;
+                if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
+                const sz = Math.max(.3, (1 - st.z / 1600) * 3.2), al = st.b * (1 - st.z / 1600);
+
+                ctx.fillStyle = `rgba(255,255,255,${al.toFixed(3)})`;
+                ctx.beginPath(); ctx.arc(sx, sy, sz, 0, 6.283); ctx.fill();
+
+                /* Warp streaks — length scales with speed */
+                if (S.phase === 'TRANSIT' && st.z < 800 && speed > 2) {
+                    const t = (1 - st.z / 800) * Math.min(speed * 4, 90);
+                    const dx = sx - W / 2, dy = sy - H / 2, ld = Math.sqrt(dx * dx + dy * dy) || 1;
+                    const alpha = Math.min(.28, (speed / 28) * 0.35 * (1 - st.z / 800));
+                    ctx.strokeStyle = `rgba(0,255,200,${alpha.toFixed(3)})`;
+                    ctx.lineWidth = sz * .55;
+                    ctx.beginPath(); ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx + dx / ld * t, sy + dy / ld * t); ctx.stroke();
+                }
+            }
+        }
+
+        /* OBJECTS */
+        function drawObject() {
+            if (!S.target) return;
+            if (S.phase !== 'APPROACH' && S.phase !== 'OBJECT_VIEW' && S.phase !== 'TUNNEL') return;
+            const obj = S.target;
+            const cx = W / 2, cy = H / 2;
+            const baseR = Math.min(W, H) * .014;
+            const r = baseR + S.ap * Math.min(W, H) * 0.2;
+            const t = performance.now() * .001;
+
+            if (obj.id === 'kepler_452b') {
+                drawKepler(cx, cy, r, t);
+            } else if (obj.id === 'diamond_planet') {
+                drawDiamond(cx, cy, r, t);
+            } else if (obj.id === 'white_hole') {
+                drawWhiteHole(cx, cy, r, t);
+            } else {
+                drawDefault(obj, cx, cy, r, t);
+            }
+        }
+
+        function drawDefault(obj, cx, cy, r, t) {
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 5);
+            grad.addColorStop(0, obj.glow + '99'); grad.addColorStop(.5, obj.glow + '1a'); grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+            if (obj.id === 'black_hole') {
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(.35);
+                const dg = ctx.createLinearGradient(-r * 3, 0, r * 3, 0);
+                dg.addColorStop(0, 'transparent'); dg.addColorStop(.3, obj.ring + '66'); dg.addColorStop(.5, obj.ring + 'cc'); dg.addColorStop(.7, obj.ring + '66'); dg.addColorStop(1, 'transparent');
+                ctx.strokeStyle = dg; ctx.lineWidth = r * .36;
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 3, r * .5, 0, 0, 6.283); ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283);
+            if (obj.id === 'black_hole') { ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = obj.glow + '66'; ctx.lineWidth = 2; ctx.stroke(); }
+            else if (obj.id === 'pillars') { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, '#ddaaff'); g.addColorStop(.6, obj.glow + 'aa'); g.addColorStop(1, obj.glow + '33'); ctx.fillStyle = g; ctx.fill(); }
+            else { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, obj.glow); g.addColorStop(1, obj.glow + '44'); ctx.fillStyle = g; ctx.fill(); }
+
+            if (obj.id === 'magnetar' && S.ap > .3) {
+                for (let i = 0; i < 6; i++) { const a = t + i * 1.047; ctx.strokeStyle = `rgba(0,200,255,${(.12 + Math.sin(t + i) * .08).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.quadraticCurveTo(cx + Math.cos(a + .5) * r * 3, cy + Math.sin(a + .5) * r * 3, cx + Math.cos(a + 1) * r * 1.5, cy + Math.sin(a + 1) * r * 1.5); ctx.stroke(); }
+            }
+            if (obj.id === 'cme' && S.ap > .15) {
+                for (let i = 0; i < 28; i++) { const a = t * 1.5 + i * .225, d = r * (1.3 + Math.sin(a * 2 + i) * .8); ctx.fillStyle = `rgba(255,${150 + Math.sin(a) * 100 | 0},0,${(.1 + Math.sin(a + i) * .05).toFixed(2)})`; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + Math.random() * 3, 0, 6.283); ctx.fill(); }
+            }
+        }
+
+        function drawDiamond(cx, cy, r, t) {
+            S.shimmerT = t;
+            const base = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+            base.addColorStop(0, '#ff4400'); base.addColorStop(.45, '#331100'); base.addColorStop(1, '#000033');
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = base; ctx.fill();
+
+            // atmosphere glow
+            const atm = ctx.createRadialGradient(cx, cy, r * .9, cx, cy, r * 1.5);
+            atm.addColorStop(0, 'rgba(200,230,255,.25)'); atm.addColorStop(1, 'transparent');
+            ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(cx, cy, r * 1.5, 0, 6.283); ctx.fill();
+
+            // shimmer facets
+            for (let i = 0; i < 14; i++) {
+                const a = (i / 14) * 6.283 + t * .3; const dist = r * (.2 + Math.sin(t + i) * .45);
+                const fx = cx + Math.cos(a) * dist, fy = cy + Math.sin(a) * dist * .85;
+                const sz = r * (.05 + Math.abs(Math.sin(t * 1.3 + i)) * .12);
+                const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, sz);
+                fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(.3, 'rgba(180,220,255,.4)'); fg.addColorStop(1, 'transparent');
+                ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, sz, 0, 6.283); ctx.fill();
+            }
+
+            // specular
+            const sx = cx - r * .3, sy = cy - r * .3;
+            const spec = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * .5);
+            spec.addColorStop(0, 'rgba(255,255,255,.95)'); spec.addColorStop(.2, 'rgba(200,240,255,.45)'); spec.addColorStop(1, 'transparent');
+            ctx.fillStyle = spec; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+            const clipG = ctx.createRadialGradient(cx, cy, r * .95, cx, cy, r);
+            clipG.addColorStop(0, 'transparent'); clipG.addColorStop(1, 'rgba(0,0,0,1)');
+            ctx.fillStyle = clipG; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
+        }
+
+        function drawWhiteHole(cx, cy, r, t) {
+            // reverse vignette — brighten edges
+            const rv = ctx.createRadialGradient(cx, cy, r * 2, cx, cy, Math.max(W, H) * .8);
+            rv.addColorStop(0, 'transparent'); rv.addColorStop(1, `rgba(255,255,240,${S.ap * .35})`);
+            ctx.fillStyle = rv; ctx.fillRect(0, 0, W, H);
+
+            // bloom
+            const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 4);
+            bloom.addColorStop(0, 'rgba(255,255,255,.85)'); bloom.addColorStop(.4, 'rgba(255,255,220,.3)'); bloom.addColorStop(1, 'transparent');
+            ctx.fillStyle = bloom; ctx.fillRect(0, 0, W, H);
+
+            // ejection ring
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * .5);
+            const rg = ctx.createLinearGradient(-r * 3, 0, r * 3, 0);
+            rg.addColorStop(0, 'transparent'); rg.addColorStop(.4, 'rgba(255,240,150,.6)'); rg.addColorStop(.5, 'rgba(255,240,150,.9)'); rg.addColorStop(.6, 'rgba(255,240,150,.6)'); rg.addColorStop(1, 'transparent');
+            ctx.strokeStyle = rg; ctx.lineWidth = r * .25;
+            ctx.beginPath(); ctx.ellipse(0, 0, r * 2.8, r * .45, 0, 0, 6.283); ctx.stroke(); ctx.restore();
+
+            // core
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill();
+
+            // polar jets
+            for (const sign of [-1, 1]) {
+                const jg = ctx.createLinearGradient(cx, cy, cx, cy + sign * r * 5);
+                jg.addColorStop(0, 'rgba(255,255,200,.6)'); jg.addColorStop(1, 'transparent');
+                ctx.fillStyle = jg;
+                ctx.beginPath();
+                ctx.moveTo(cx - r * .3, cy); ctx.lineTo(cx + r * .3, cy);
+                ctx.lineTo(cx + r * .08, cy + sign * r * 5); ctx.lineTo(cx - r * .08, cy + sign * r * 5);
+                ctx.closePath(); ctx.fill();
+            }
+
+            // outward particles
+            for (let i = 0; i < 18; i++) {
+                const a = ((i / 18) * 6.283 + t) + S.ap * 3;
+                const d = r * (1.5 + S.ap * 4 + Math.sin(t + i) * .5);
+                const alpha = Math.max(0, 1 - d / (r * 8));
+                if (alpha <= 0) continue;
+                ctx.fillStyle = `rgba(255,255,200,${alpha.toFixed(2)})`;
+                ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .6, 2, 0, 6.283); ctx.fill();
+            }
+        }
+
+        function drawKepler(cx, cy, r, t) {
+            // habitable zone
+            if (S.ap > .3) {
+                const inner = Math.min(W, H) * .28, outer = Math.min(W, H) * .44;
+                const zg = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
+                zg.addColorStop(0, 'transparent'); zg.addColorStop(.2, 'rgba(0,255,100,.06)');
+                zg.addColorStop(.5, 'rgba(0,255,100,.12)'); zg.addColorStop(.8, 'rgba(0,255,100,.06)'); zg.addColorStop(1, 'transparent');
+                ctx.fillStyle = zg; ctx.beginPath(); ctx.arc(cx, cy, outer, 0, 6.283); ctx.fill();
+                ctx.fillStyle = 'rgba(0,255,100,.45)'; ctx.font = `${Math.min(12, r * .25)}px Orbitron`;
+                ctx.fillText('HABITABLE ZONE', cx + outer * .65, cy - 8);
+            }
+            // planet body
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = '#1a6eb5'; ctx.fill();
+            // continents
+            const conts = [{ a: .5, s: .35 }, { a: 2.1, s: .28 }, { a: 3.8, s: .38 }, { a: 5.0, s: .22 }];
+            for (const c of conts) {
+                const lx = cx + Math.cos(c.a + t * .04) * r * .55, ly = cy + Math.sin(c.a + t * .04) * r * .45;
+                ctx.beginPath(); ctx.arc(lx, ly, r * c.s, 0, 6.283); ctx.fillStyle = '#2d8a4e'; ctx.fill();
+            }
+            // cloud wisps
+            ctx.globalAlpha = .3;
+            for (let i = 0; i < 5; i++) {
+                const a = t * .06 + i * 1.25;
+                ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * .6, cy + Math.sin(a) * r * .5, r * .22, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            // clip to circle
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = '#000'; ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            // atmosphere
+            const atm = ctx.createRadialGradient(cx, cy, r * .92, cx, cy, r * 1.32);
+            atm.addColorStop(0, 'rgba(100,180,255,.28)'); atm.addColorStop(1, 'transparent');
+            ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(cx, cy, r * 1.32, 0, 6.283); ctx.fill();
+        }
+
+        /* GLITCH */
+        function drawGlitch() {
+            if (S.glitch <= 0) return;
+            const n = S.glitch * 6 | 0;
+            for (let i = 0; i < n; i++) {
+                ctx.fillStyle = `rgba(${Math.random() * 255 | 0},${Math.random() * 255 | 0},${Math.random() * 255 | 0},${(.025 * S.glitch).toFixed(3)})`;
+                ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 180 + 20, Math.random() * 3 + 1);
+            }
+            if (S.glitch > 4) { const y = (performance.now() * .5) % H; ctx.fillStyle = `rgba(255,255,255,${.03 * (S.glitch / 10)})`; ctx.fillRect(0, y, W, 2) }
+        }
+
+        /* VIGNETTE */
+        function drawVig() {
+            const g = ctx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * 1.1);
+            g.addColorStop(0, 'transparent'); g.addColorStop(1, 'rgba(0,0,0,.82)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        }
+
+        /* TUNNEL (wormhole) */
+        function drawTunnel() {
+            tctx.clearRect(0, 0, W, H);
+            const p = S.tunnelP, cx = W / 2, cy = H / 2;
+            tctx.fillStyle = '#000'; tctx.fillRect(0, 0, W, H);
+
+            const numRings = 30;
+            for (let i = 0; i < numRings; i++) {
+                const phase = (i / numRings + p) % 1;
+                const radius = phase * Math.max(W, H) * 1.1;
+                const alpha = Math.max(0, 1 - phase);
+                const hue = 160 + (i / numRings) * 120;
+                tctx.strokeStyle = `hsla(${hue},100%,70%,${alpha.toFixed(3)})`;
+                tctx.lineWidth = 2.5;
+                tctx.beginPath();
+                tctx.ellipse(cx, cy, radius, radius * .38, 0, 0, 6.283);
+                tctx.stroke();
+            }
+
+            // speed lines
+            const lines = 60;
+            for (let i = 0; i < lines; i++) {
+                const a = (i / lines) * 6.283;
+                const near = H * .04, far = H * (0.2 + p * .8);
+                tctx.strokeStyle = `rgba(0,255,200,${(p * .3).toFixed(3)})`;
+                tctx.lineWidth = 1;
+                tctx.beginPath();
+                tctx.moveTo(cx + Math.cos(a) * near, cy + Math.sin(a) * near);
+                tctx.lineTo(cx + Math.cos(a) * far, cy + Math.sin(a) * far * .4);
+                tctx.stroke();
+            }
+
+            // white flash at end
+            if (p > 0.85) {
+                const fl = (p - .85) / .15;
+                tctx.fillStyle = `rgba(255,255,255,${fl.toFixed(3)})`;
+                tctx.fillRect(0, 0, W, H);
+            }
+        }
+
+        /* ══════════════════════════════════════════
+           MAIN LOOP
+        ══════════════════════════════════════════ */
+        const TSPD = 0.0055;   // base transit exponent increment per frame (accelerates)
+        const ASPD = 0.0038;   // approach progress per frame
 
         function tick() {
-            // ─── PHYSICS UPDATE ───
+            /* ── UPDATE ── */
             if (S.phase === 'TRANSIT') {
-                const maxExp = Math.log10(Math.max(S.target.distanceLY, 1e-4));
-                S.zoomExp = Math.min(S.zoomExp + TRANSIT_SPEED, maxExp);
-                S.zoomLevel = Math.pow(10, S.zoomExp);
-                const progress = maxExp > 0 ? S.zoomExp / maxExp : 1;
-                S.dist = S.target.distanceLY * (1 - progress);
-                S.yearsElapsed = S.target.distanceLY * progress;
-
+                const maxExp = Math.log10(Math.max(S.target.distanceLY, 1e-5));
+                // acceleration: increment grows with current exponent (feels faster and faster)
+                const inc = TSPD * (1 + S.zoomExp / Math.max(maxExp, 1) * 3);
+                S.zoomExp = Math.min(S.zoomExp + inc, maxExp);
+                const prog = maxExp > 0 ? S.zoomExp / maxExp : 1;
+                S.dist = S.target.distanceLY * (1 - prog);
+                S.yearsElapsed = S.target.distanceLY * prog;
                 // audio ramp
-                setHum(40 + progress * 80, .04 + progress * .12);
-
-                if (progress >= .999) {
-                    S.phase = 'APPROACH';
-                    S.approachProgress = 0;
-                }
+                setHum(40 + prog * 90, .04 + prog * .14);
+                if (prog >= .999) S.phase = 'APPROACH';
             }
 
             else if (S.phase === 'APPROACH') {
-                S.approachProgress = Math.min(S.approachProgress + APPROACH_SPEED, 1);
                 const obj = S.target;
 
-                // distance decays from ~1 LY down to effective zero
-                S.dist = Math.max(0, (1 - S.approachProgress) * (obj.dangerAU > 0 ? obj.dangerAU * 3 : 1));
-                // convert to AU for physics
-                const distAU = Math.max(S.dist, .0001);
+                if (obj.isRepulsor) {
+                    // white hole — fight repulsion
+                    const distAU = Math.max((1 - S.ap) * obj.dangerAU * 3, .001);
+                    const repulsion = obj.repulsionMul / Math.pow(distAU, 2);
+                    S.repForce = Math.min(repulsion / 500, 1);
 
-                // time dilation
-                S.dilation = calcDilation(distAU, obj.schwarzschildRadius);
+                    if (S.whHeld) S.ap = Math.min(S.ap + ASPD, 1);
+                    S.ap = Math.max(S.ap - repulsion * 0.00003, 0);
+                    S.dist = Math.max((1 - S.ap) * obj.dangerAU * 3, 0);
+                    S.shake = Math.min(S.repForce * obj.shake, 12);
 
-                // tidal / health
-                const tidal = calcTidal(distAU, obj.tidalMul);
-                if (obj.dangerAU > 0 && S.approachProgress > .2) {
-                    const drain = Math.min(tidal * .0008, 1.5);
-                    S.hp = Math.max(0, S.hp - drain);
+                    $('approach-wrap').style.display = 'block';
+                    setHum(60 + S.ap * 80, .1 + S.ap * .2);
                 }
-
-                // effects ramp
-                const effectStrength = Math.max(0, (S.approachProgress - .15) / .85);
-                S.glitch = obj.glitch * effectStrength;
-                S.shake = obj.shake * effectStrength;
-
-                // audio
-                setHum(60 + effectStrength * 100, .1 + effectStrength * .25);
-                setStatic(obj.glitch > 0 ? effectStrength * .08 : 0);
-
-                // alarm
-                if (S.hp < 30 && S.hp > 0) alarm();
-
-                // destruction
-                if (S.hp <= 0) {
-                    S.alive = false;
-                    S.phase = 'DESTRUCTION';
-                    $('death').style.display = 'flex';
-                    setHum(20, .02); setStatic(.15);
-                    return;
+                else if (obj.isTeleporter) {
+                    // wormhole — no danger, just approach then tunnel
+                    S.ap = Math.min(S.ap + ASPD * .6, 1);
+                    S.dist = Math.max((1 - S.ap) * 2, 0);
+                    S.glitch = obj.glitch * S.ap;
+                    S.shake = obj.shake * S.ap * .5;
+                    setHum(200 + S.ap * 600, .12 + S.ap * .15);
+                    if (S.ap >= 1 && !S.tunnelDone) S.phase = 'TUNNEL';
                 }
-
-                // arrival at object view
-                if (S.approachProgress >= 1 && S.hp > 0) {
-                    S.phase = 'OBJECT_VIEW';
-                    showFact();
+                else {
+                    S.ap = Math.min(S.ap + ASPD, 1);
+                    const distAU = Math.max((1 - S.ap) * Math.max(obj.dangerAU * 3, 1), .0001);
+                    S.dist = distAU / 63241.1;
+                    S.dilation = dilation(distAU, obj.rsAU);
+                    const td = tidal(distAU, obj.tidalMul);
+                    if (obj.dangerAU > 0 && S.ap > .2) {
+                        S.hp = Math.max(0, S.hp - Math.min(td * .0007, 1.5));
+                    }
+                    const ef = Math.max(0, (S.ap - .15) / .85);
+                    S.glitch = obj.glitch * ef; S.shake = obj.shake * ef;
+                    setHum(60 + ef * 100, .1 + ef * .25);
+                    setStat(obj.glitch > 0 ? ef * .08 : 0);
+                    if (S.hp < 30) alarm();
+                    if (S.hp <= 0) { S.phase = 'DESTRUCTION'; $('death').style.display = 'flex'; setHum(20, .02); setStat(.15); return }
+                    if (S.ap >= 1 && S.hp > 0) { S.phase = 'OBJECT_VIEW'; showFact() }
                 }
             }
 
-            else if (S.phase === 'RETURN') {
-                S.zoomExp = Math.max(S.zoomExp - TRANSIT_SPEED * 2, 0);
-                S.zoomLevel = Math.pow(10, S.zoomExp);
-                S.shake = Math.max(0, S.shake - .3);
-                S.glitch = Math.max(0, S.glitch - .2);
-                setHum(40, Math.max(0, humGain ? humGain.gain.value - .005 : 0));
-                setStatic(Math.max(0, noiseGain ? noiseGain.gain.value - .003 : 0));
+            else if (S.phase === 'TUNNEL') {
+                tcvs.style.display = 'block';
+                S.tunnelP = Math.min(S.tunnelP + .008, 1);
+                drawTunnel();
+                if (S.tunnelP >= 1) {
+                    setTimeout(() => {
+                        tcvs.style.display = 'none';
+                        S.phase = 'OBJECT_VIEW';
+                        S.yearsElapsed = S.target.exitLY || S.target.distanceLY;
+                        S.dist = 0;
+                        S.tunnelDone = true;
+                        chime();
+                        showFact();
+                    }, 200);
+                }
+                // still render bg stars behind tunnel
+            }
 
-                if (S.zoomExp <= 0) resetToEarth();
+            else if (S.phase === 'RETURN') {
+                S.zoomExp = Math.max(S.zoomExp - TSPD * 2, 0);
+                S.shake = Math.max(S.shake - .25, 0); S.glitch = Math.max(S.glitch - .15, 0);
+                setHum(40, Math.max(0, S.dilation > 1 ? .05 : 0));
+                setStat(0);
+                if (S.zoomExp <= 0) resetEarth();
             }
 
             // time counters
             if (S.phase === 'TRANSIT' || S.phase === 'APPROACH' || S.phase === 'OBJECT_VIEW') {
-                S.yourT += 1 / 60;
-                S.earthT += (1 / 60) * S.dilation;
+                S.yourT += 1 / 60; S.earthT += (1 / 60) * S.dilation;
             }
 
-            // ─── RENDER ───
-            drawBg();
+            /* ── DRAW ── */
+            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
 
-            c.save();
-            // camera shake
-            if (S.shake > .1) {
-                c.translate((Math.random() - .5) * S.shake, (Math.random() - .5) * S.shake);
-            }
+            ctx.save();
+            if (S.shake > .05) ctx.translate((Math.random() - .5) * S.shake, (Math.random() - .5) * S.shake);
 
-            const speed = S.phase === 'TRANSIT' ? TRANSIT_SPEED * 10 : (S.phase === 'RETURN' ? TRANSIT_SPEED * 10 : 0);
-            drawStars(speed);
+            drawStars();
             drawObject();
-            c.restore();
+            ctx.restore();
 
             drawGlitch();
-
-            // aberration only for BH deep approach
-            if (S.target && S.target.id === 'black_hole' && S.approachProgress > .6) {
-                drawAberration();
-            }
-
-            drawVignette();
-
+            drawVig();
             hudUpdate();
 
             requestAnimationFrame(tick);
         }
 
         requestAnimationFrame(tick);
-
     </script>
 </body>
 
