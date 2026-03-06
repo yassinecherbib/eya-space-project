@@ -528,7 +528,8 @@
                     light-years</span></div>
             <div class="sel-btn" onclick="pick('great_attractor')">🌀 Great Attractor<span class="sub">250 million
                     light-years</span></div>
-            <div class="sel-btn" onclick="pick('wormhole')">🌀 Wormhole<span class="sub">25,000 light-years</span></div>
+            <div class="sel-btn" onclick="pick('wormhole')">🌀 Wormhole<span class="sub">25,000
+                    light-years</span></div>
             <div class="sel-btn" onclick="pick('diamond_planet')">💎 Diamond Planet (55 Cancri e)<span class="sub">41
                     light-years</span></div>
             <div class="sel-btn" onclick="pick('white_hole')">⬜ White Hole<span class="sub">Hold APPROACH to fight
@@ -647,7 +648,7 @@
                 id: "white_hole", name: "White Hole (Theoretical)", distanceLY: 10_000,
                 rsAU: 590, tidalMul: 0, glitch: 1, shake: 8, glow: "#ffffff", ring: "#ffeeaa", dangerAU: 1000,
                 isRepulsor: true, repulsionMul: 10,
-                fact: "The mathematical opposite of a black hole. General Relativity permits them, but none have ever been observed. Some theorize the Big Bang was a white hole.",
+                fact: "A White Hole is a hypothetical object predicted by General Relativity that is the opposite of a Black Hole—matter and energy can only come out, not go in.",
                 chapter: "Chapter 4 — Theoretical Physics"
             },
             {
@@ -1103,8 +1104,9 @@
                     $('approach-wrap').style.display = 'block';
                     setHum(60 + S.ap * 80, .1 + S.ap * .2);
 
-                    // BUG FIX: show fact + return button when probe reaches closest approach
-                    if (S.ap >= 1) {
+                    // BUG FIX: The repulsion pushes S.ap slightly below 1.0 continuously, so we check for > 0.99
+                    if (S.ap > 0.99) {
+                        S.ap = 1;
                         S.phase = 'OBJECT_VIEW';
                         $('approach-wrap').style.display = 'none';
                         showFact();
