@@ -670,6 +670,7 @@
             shimmerT: 0,                            // diamond planet time
             repForce: 0,                            // white hole
             whHeld: false,                           // white hole approach button
+            whArrived: false,                       // triggered when fully approached
             warpSpeed: 0, warpAccel: 0,             // acceleration-based speed
         };
 
@@ -764,7 +765,7 @@
                 target: obj, phase: 'TRANSIT', zoomExp: 0, dist: obj.distanceLY,
                 hp: 100, yearsElapsed: 0, yourT: 0, earthT: 0, dilation: 1, ap: 0,
                 shake: 0, glitch: 0, tunnelP: 0, tunnelDone: false, shimmerT: 0, repForce: 0, whHeld: false,
-                warpSpeed: 0, warpAccel: 0
+                whArrived: false, warpSpeed: 0, warpAccel: 0
             });
             $('selector').classList.add('hidden');
             $('approach-wrap').style.display = 'none';
@@ -1091,25 +1092,38 @@
                 const obj = S.target;
 
                 if (obj.isRepulsor) {
-                    // white hole — fight repulsion
-                    const distAU = Math.max((1 - S.ap) * obj.dangerAU * 3, .001);
-                    const repulsion = obj.repulsionMul / Math.pow(distAU, 2);
-                    S.repForce = Math.min(repulsion / 500, 1);
+                    if (S.whArrived) {
+                        // The massive pushback after reaching the apex
+                        S.ap = Math.max(S.ap - 0.015, 0);
+                        S.dist = Math.max((1 - S.ap) * obj.dangerAU * 3, 0);
+                        S.shake = S.ap * 12;
+                        S.repForce = S.ap;
+                        setHum(40 + S.ap * 60, .05 + S.ap * .15);
 
-                    if (S.whHeld) S.ap = Math.min(S.ap + ASPD, 1);
-                    S.ap = Math.max(S.ap - repulsion * 0.00003, 0);
-                    S.dist = Math.max((1 - S.ap) * obj.dangerAU * 3, 0);
-                    S.shake = Math.min(S.repForce * obj.shake, 12);
+                        if (S.ap <= 0.01) {
+                            S.ap = 0;
+                            S.phase = 'OBJECT_VIEW';
+                            showFact();
+                        }
+                    } else {
+                        // white hole — fight repulsion
+                        const distAU = Math.max((1 - S.ap) * obj.dangerAU * 3, .001);
+                        const repulsion = obj.repulsionMul / Math.pow(distAU, 2);
+                        S.repForce = Math.min(repulsion / 500, 1);
 
-                    $('approach-wrap').style.display = 'block';
-                    setHum(60 + S.ap * 80, .1 + S.ap * .2);
+                        if (S.whHeld) S.ap = Math.min(S.ap + ASPD, 1);
+                        S.ap = Math.max(S.ap - repulsion * 0.00003, 0);
+                        S.dist = Math.max((1 - S.ap) * obj.dangerAU * 3, 0);
+                        S.shake = Math.min(S.repForce * obj.shake, 12);
 
-                    // BUG FIX: The repulsion pushes S.ap slightly below 1.0 continuously, so we check for > 0.99
-                    if (S.ap > 0.99) {
-                        S.ap = 1;
-                        S.phase = 'OBJECT_VIEW';
-                        $('approach-wrap').style.display = 'none';
-                        showFact();
+                        $('approach-wrap').style.display = 'block';
+                        setHum(60 + S.ap * 80, .1 + S.ap * .2);
+
+                        if (S.ap > 0.99) {
+                            S.whArrived = true;
+                            $('approach-wrap').style.display = 'none';
+                            cvs.classList.remove('dpulse');
+                        }
                     }
                 }
                 else if (obj.isTeleporter) {
